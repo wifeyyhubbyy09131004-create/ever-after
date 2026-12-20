@@ -117,30 +117,37 @@ document.getElementById("loginForm").addEventListener("submit", async (e)=>{
  await openDashboard(data.user);
 });
 
+
 async function openDashboard(user){
- currentUser = user;
+  currentUser = user;
 
- const {data:member,error} = await db
-  .from("couple_members")
-  .select("nickname,couple_id")
-  .eq("user_id",user.id)
-  .maybeSingle();
+  const {data:member,error} = await db
+    .from("couple_members")
+    .select("nickname, couple_id")
+    .eq("user_id", user.id)
+    .single();
 
- if(error || !member){
-  document.getElementById("loginStatus").textContent =
-   "Couldn't find your member profile. Please check your couple_members table.";
-  await db.auth.signOut();
-  return;
- }
+  if(error){
+    document.getElementById("loginStatus").textContent =
+      "Nickname loading error: " + error.message;
+    return;
+  }
 
- currentMember = member;
- document.getElementById("welcome").textContent =
-  "Welcome home, " + member.nickname + " 💜";
+  if(!member){
+    document.getElementById("loginStatus").textContent =
+      "No member profile found.";
+    return;
+  }
 
- loginBox.classList.add("hidden");
- dashboard.classList.remove("hidden");
+  currentMember = member;
 
- await loadEntries();
+  document.getElementById("welcome").textContent =
+    "Welcome home, " + member.nickname + " 💜";
+
+  loginBox.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+
+  await loadEntries();
 }
 
 async function loadEntries(){
