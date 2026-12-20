@@ -3,63 +3,49 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ever After 💜</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;
- display:grid;place-items:center;
- padding:20px;
- font-family:Arial,sans-serif;
+ margin:0;min-height:100vh;display:grid;place-items:center;
+ padding:20px;font-family:Arial,sans-serif;
  background:linear-gradient(145deg,#eee5fa,#dce9df);
  color:#554761
 }
 .card{
- width:100%;max-width:410px;
- padding:32px 24px;
- background:#ffffffdf;
- border-radius:25px;
- text-align:center;
+ width:100%;max-width:410px;padding:32px 24px;
+ background:#ffffffdf;border-radius:25px;text-align:center;
  box-shadow:0 12px 35px #79668c25
 }
+.heart{font-size:45px}
 h1{font:38px Georgia,serif;margin:12px 0}
 p{color:#897b91;line-height:1.6}
-.heart{font-size:45px}
 input,button{
- width:100%;padding:14px;
- border-radius:12px;
+ width:100%;padding:14px;border-radius:12px;
  font-size:15px;margin-top:12px
 }
 input{border:1px solid #ddd2e9;background:white}
-button{
- border:0;background:#907aaa;
- color:white;font-weight:bold
-}
+button{border:0;background:#907aaa;color:white;font-weight:bold}
 button:disabled{opacity:.6}
 .hidden{display:none}
 .message{font-size:14px;min-height:20px}
 .names{background:#f0eafa;padding:15px;border-radius:14px;margin:22px 0}
 </style>
 </head>
-
 <body>
 <div class="card">
  <div class="heart">💜</div>
  <h1>Ever After</h1>
  <p>A little world, made for two.</p>
-
  <div class="names">Clementine ✦ HubbyBubby</div>
 
  <div id="login">
-  <input id="nickname" placeholder="Your nickname">
   <input id="email" type="email" placeholder="Account email">
   <input id="password" type="password" placeholder="Password">
   <button id="loginBtn" onclick="login()">Enter our little world</button>
-  <p class="message" id="message"></p>
+  <p id="message" class="message"></p>
  </div>
 
  <div id="welcome" class="hidden">
@@ -70,27 +56,38 @@ button:disabled{opacity:.6}
 </div>
 
 <script>
-const SUPABASE_URL = "https://nvpdshimizidapxnxtir.supabase.co";
-const SUPABASE_KEY = "sb_publishable_xrsHaSJF10tQYDjcU5LMlg_bPSaZg0W";
-
 const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
+ "https://nvpdshimizidapxnxtir.supabase.co",
+ "sb_publishable_xrsHaSJF10tQYDjcU5LMlg_bPSaZg0W"
 );
 
-async function login(){
- const nickname = document.getElementById("nickname").value.trim();
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
- const message = document.getElementById("message");
- const button = document.getElementById("loginBtn");
+async function showMember(user){
+ const {data,error}=await db
+  .from("couple_members")
+  .select("nickname")
+  .eq("user_id",user.id)
+  .maybeSingle();
 
- if(!["Clementine","HubbyBubby"].includes(nickname)){
-  message.textContent="Please use your assigned nickname.";
+ if(error || !data){
+  document.getElementById("message").textContent =
+   "Account found, but its nickname could not be loaded.";
   return;
  }
+
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("welcome").classList.remove("hidden");
+ document.getElementById("welcomeName").textContent =
+  "Welcome, "+data.nickname+" 💜";
+}
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const message=document.getElementById("message");
+ const button=document.getElementById("loginBtn");
+
  if(!email || !password){
-  message.textContent="Please fill in your account details.";
+  message.textContent="Please enter your email and password.";
   return;
  }
 
@@ -108,10 +105,7 @@ async function login(){
   return;
  }
 
- document.getElementById("login").classList.add("hidden");
- document.getElementById("welcome").classList.remove("hidden");
- document.getElementById("welcomeName").textContent=
-  "Welcome, "+nickname+" 💜";
+ await showMember(data.user);
 }
 
 async function logout(){
@@ -123,11 +117,7 @@ async function logout(){
 }
 
 db.auth.getSession().then(({data})=>{
- if(data.session){
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("welcome").classList.remove("hidden");
-  document.getElementById("welcomeName").textContent="Welcome back 💜";
- }
+ if(data.session) showMember(data.session.user);
 });
 </script>
 </body>
