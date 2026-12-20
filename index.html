@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,99 +6,129 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ever After 💜</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ display:grid;place-items:center;
+ padding:20px;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(145deg,#eee5fa,#dce9df);
+ color:#554761
 }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-  background: linear-gradient(145deg, #eee7fa, #dce8df);
-  color: #51445f;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
+.card{
+ width:100%;max-width:410px;
+ padding:32px 24px;
+ background:#ffffffdf;
+ border-radius:25px;
+ text-align:center;
+ box-shadow:0 12px 35px #79668c25
 }
-
-.container {
-  width: 100%;
-  max-width: 430px;
-  background: rgba(255,255,255,0.8);
-  padding: 35px 24px;
-  border-radius: 25px;
-  text-align: center;
-  box-shadow: 0 12px 35px #8c7a9b30;
+h1{font:38px Georgia,serif;margin:12px 0}
+p{color:#897b91;line-height:1.6}
+.heart{font-size:45px}
+input,button{
+ width:100%;padding:14px;
+ border-radius:12px;
+ font-size:15px;margin-top:12px
 }
-
-.heart {
-  font-size: 45px;
+input{border:1px solid #ddd2e9;background:white}
+button{
+ border:0;background:#907aaa;
+ color:white;font-weight:bold
 }
-
-h1 {
-  font-family: Georgia, serif;
-  font-size: 38px;
-  margin-bottom: 8px;
-}
-
-.subtitle {
-  color: #897b91;
-  line-height: 1.6;
-}
-
-.names {
-  margin: 28px 0;
-  padding: 18px;
-  background: #f0eafa;
-  border-radius: 16px;
-  font-size: 17px;
-}
-
-button {
-  width: 100%;
-  padding: 15px;
-  border: none;
-  border-radius: 14px;
-  background: #8d79a9;
-  color: white;
-  font-size: 16px;
-  margin-top: 10px;
-}
-
-footer {
-  margin-top: 25px;
-  font-size: 12px;
-  color: #998da1;
-}
+button:disabled{opacity:.6}
+.hidden{display:none}
+.message{font-size:14px;min-height:20px}
+.names{background:#f0eafa;padding:15px;border-radius:14px;margin:22px 0}
 </style>
 </head>
 
 <body>
-<div class="container">
+<div class="card">
+ <div class="heart">💜</div>
+ <h1>Ever After</h1>
+ <p>A little world, made for two.</p>
 
-  <div class="heart">💜</div>
+ <div class="names">Clementine ✦ HubbyBubby</div>
 
-  <h1>Ever After</h1>
+ <div id="login">
+  <input id="nickname" placeholder="Your nickname">
+  <input id="email" type="email" placeholder="Account email">
+  <input id="password" type="password" placeholder="Password">
+  <button id="loginBtn" onclick="login()">Enter our little world</button>
+  <p class="message" id="message"></p>
+ </div>
 
-  <p class="subtitle">
-    A little world, made for two.
-    A thousand memories, and many more to come.
-  </p>
-
-  <div class="names">
-    Clementine ✦ HubbyBubby
-  </div>
-
-  <button onclick="alert('Our little world is just beginning! 💜')">
-    Enter Our Little World
-  </button>
-
-  <footer>
-    Made with love · Just the beginning
-  </footer>
-
+ <div id="welcome" class="hidden">
+  <h2 id="welcomeName"></h2>
+  <p>Welcome home. Our little world awaits. 💜</p>
+  <button onclick="logout()">Log out</button>
+ </div>
 </div>
+
+<script>
+const SUPABASE_URL = "https://nvpdshimizidapxnxtir.supabase.co";
+const SUPABASE_KEY = "sb_publishable_xrsHaSJF10tQYDjcU5LMlg_bPSaZg0W";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+async function login(){
+ const nickname = document.getElementById("nickname").value.trim();
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const message = document.getElementById("message");
+ const button = document.getElementById("loginBtn");
+
+ if(!["Clementine","HubbyBubby"].includes(nickname)){
+  message.textContent="Please use your assigned nickname.";
+  return;
+ }
+ if(!email || !password){
+  message.textContent="Please fill in your account details.";
+  return;
+ }
+
+ button.disabled=true;
+ message.textContent="Logging in...";
+
+ const {data,error}=await db.auth.signInWithPassword({
+  email,password
+ });
+
+ button.disabled=false;
+
+ if(error){
+  message.textContent=error.message;
+  return;
+ }
+
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("welcome").classList.remove("hidden");
+ document.getElementById("welcomeName").textContent=
+  "Welcome, "+nickname+" 💜";
+}
+
+async function logout(){
+ await db.auth.signOut();
+ document.getElementById("welcome").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("password").value="";
+ document.getElementById("message").textContent="";
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("welcome").classList.remove("hidden");
+  document.getElementById("welcomeName").textContent="Welcome back 💜";
+ }
+});
+</script>
 </body>
 </html>
