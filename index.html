@@ -49,5 +49,5 @@ $("songs").addEventListener("click",e=>{const item=e.target.closest("[data-video
 $("songs").innerHTML="";const oldRender=render;render=function(){oldRender();$("songs").innerHTML=by("song").length?[...by("song")].reverse().map(x=>{const m=x.body.match(/Video ID: ([A-Za-z0-9_-]{11})/);return '<div class="item"><b>♫ '+esc(x.title)+'</b><p style="white-space:pre-wrap">'+esc(x.body)+'</p>'+(m?'<button class="btn soft" data-video="'+m[1]+'">Play here</button>':'')+'</div>'}).join(""):"No songs saved yet."};
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>go(b.dataset.page));document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 $("signout").onclick=async()=>{if(channel)await db.removeChannel(channel);channel=null;await db.auth.signOut();currentUser=null;currentMember=null;all=[];$("inside").classList.add("hide");$("login").classList.remove("hide");$("password").value=""};
-(async()=>{const {data}=await db.auth.getSession();if(data.session)await enter(data.session.user)})();
+(async()=>{await db.auth.signOut();$("login").classList.remove("hide");$("inside").classList.add("hide")})();
 </script></body></html>
