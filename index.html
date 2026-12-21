@@ -1,235 +1,101 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ever After 💜</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#211a2b">
+<title>Ever After — Clementine & HubbyBubby</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#f5f0fa;color:#453b50;
- font-family:Arial,sans-serif;padding:22px;
-}
-main{max-width:650px;margin:auto}
-h1{color:#80649b;text-align:center}
-.subtitle{text-align:center;color:#897b91}
-.card{
- background:white;border-radius:18px;padding:20px;
- margin:16px 0;box-shadow:0 4px 18px #5b426b12;
-}
-input,textarea,select,button{
- width:100%;padding:13px;margin:7px 0;
- border-radius:10px;border:1px solid #ded4e8;
- font-size:15px;
-}
-textarea{min-height:90px;resize:vertical}
-button{
- background:#9275ad;color:white;border:0;
- font-weight:bold;cursor:pointer;
-}
-button.secondary{background:#e9e0f0;color:#665477}
-.entry{
- background:#f8f4fb;padding:14px;
- border-radius:12px;margin:12px 0;
- overflow-wrap:anywhere;
-}
-.entry small{color:#93849e}
-.hidden{display:none}
-#status{text-align:center;color:#80649b}
+:root{color-scheme:dark;--bg:#17131d;--panel:#241d2c;--panel2:#2d2437;--ink:#f8f1ff;--muted:#b9aabd;--purple:#c5a5e8;--line:#44364f;--pink:#e8b9d1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#49345e 0,transparent 48%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:22px 15px 48px}
+main{width:min(760px,100%);margin:auto}.brand{text-align:center;padding:24px 8px 20px}.eyebrow{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--purple)}h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2.5rem,9vw,4.2rem);letter-spacing:-.04em;margin:4px 0;color:#f4e8ff}.subtitle{color:var(--muted);margin:0}.heart{color:var(--pink)}
+.card{background:linear-gradient(145deg,#2b2234,#211b29);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,26px);margin:16px 0;box-shadow:0 16px 45px #0003}
+h2{font:500 1.45rem Georgia,serif;margin:0 0 7px}p{margin:7px 0;color:var(--muted)}.small{font-size:.85rem;color:var(--muted)}
+input,textarea,select,button{font:inherit;width:100%;border-radius:12px;padding:13px 14px;margin:7px 0;border:1px solid var(--line);background:#191520;color:var(--ink)}
+textarea{min-height:120px;resize:vertical}input:focus,textarea:focus,select:focus{outline:2px solid var(--purple);outline-offset:1px}
+button{background:var(--purple);color:#24182e;border:0;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}button:hover{filter:brightness(1.08)}button:active{transform:scale(.985)}button:disabled{opacity:.6;cursor:wait}.secondary{background:#3b3048;color:var(--ink);border:1px solid #59476a}.danger{background:transparent;color:var(--muted);border:1px solid var(--line);width:auto;padding:8px 12px;font-size:.85rem}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1;min-width:0}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--purple);font-size:.78rem}
+.hidden{display:none!important}.status{min-height:1.5em;color:var(--purple);font-size:.9rem}.welcome{font:500 1.8rem Georgia,serif;color:var(--ink)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}.stat{background:#191520;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.stat strong{display:block;font:1.5rem Georgia,serif;color:var(--purple)}.stat span{font-size:.75rem;color:var(--muted)}
+.entry{background:#1b1621;border:1px solid var(--line);border-radius:16px;padding:16px;margin:11px 0;overflow-wrap:anywhere}.entry h3{font:500 1.2rem Georgia,serif;margin:0 0 5px}.entry p{white-space:pre-wrap;color:#eee4f3}.entry-meta{font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.empty{text-align:center;padding:26px 10px;color:var(--muted)}.empty span{font-size:2rem;display:block;margin-bottom:6px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filters button{width:auto;padding:8px 13px;font-size:.83rem}.filters button.active{background:var(--purple);color:#24182e}.footer{text-align:center;padding:20px;color:#887a91;font:italic .9rem Georgia,serif}
+@media(max-width:480px){body{padding:12px 11px 35px}.row{flex-direction:column;gap:0}.row>*{width:100%}.stats{gap:6px}.stat{padding:10px 4px}}
 </style>
 </head>
 <body>
 <main>
-<h1>Ever After 💜</h1>
-<p class="subtitle">A little home for two people</p>
-
+<header class="brand"><div class="eyebrow">a little world, just for two</div><h1>Ever After<span class="heart"> ♥</span></h1><p class="subtitle">Clementine &amp; HubbyBubby</p></header>
 <section id="login" class="card">
-<h2>Welcome home</h2>
-<form id="loginForm">
-<input id="email" type="email" placeholder="Email address" required>
-<input id="password" type="password" placeholder="Password" required>
-<button type="submit">Enter our little home</button>
-</form>
-<p id="loginStatus"></p>
+<div class="eyebrow">welcome home</div><h2>Our little corner of the universe</h2><p>Sign in to leave a note, keep a memory, or save a date worth remembering.</p>
+<form id="loginForm"><input id="email" type="email" autocomplete="username" placeholder="Email address" required><input id="password" type="password" autocomplete="current-password" placeholder="Password" required><button id="loginButton" type="submit">Open our little home</button></form><div id="loginStatus" class="status" role="status"></div>
+<p class="small">Use the account credentials already connected to your Ever After member profile.</p>
 </section>
-
 <section id="dashboard" class="hidden">
-<div class="card">
-<h2 id="welcome">Welcome 💜</h2>
-<p>Our little corner of the world.</p>
-<button class="secondary" id="logout">Log out</button>
-</div>
-
-<div class="card">
-<h2>✉️ Leave something for us</h2>
-<form id="entryForm">
-<select id="entryType">
-<option value="note">Love Note 💌</option>
-<option value="memory">Memory Lane 📸</option>
-<option value="letter">Letter ✉️</option>
-<option value="calendar">Calendar Event 📅</option>
-</select>
-<input id="entryTitle" placeholder="Give it a title..." required>
-<textarea id="entryBody" placeholder="Write something here..."></textarea>
-<input id="eventDate" type="date">
-<button type="submit">Save to Ever After</button>
-</form>
-<p id="saveStatus"></p>
-</div>
-
-<div class="card">
-<h2>Our shared memories 💜</h2>
-<div id="entries">Loading entries...</div>
-</div>
+<div class="card"><div class="topline"><span class="pill">OUR SHARED SPACE</span><button class="danger" id="logout" type="button">Sign out</button></div><div id="welcome" class="welcome">Welcome home 💜</div><p>A place for the little things that become our favourite things.</p><div class="stats"><div class="stat"><strong id="totalCount">0</strong><span>keepsakes</span></div><div class="stat"><strong id="noteCount">0</strong><span>love notes</span></div><div class="stat"><strong id="memoryCount">0</strong><span>memories</span></div></div></div>
+<div class="card"><div class="eyebrow">leave a little something</div><h2>Put it into words <span class="heart">✦</span></h2><p>For a thought, a memory, a letter, or a date we don't want to forget.</p>
+<form id="entryForm"><label class="small" for="entryType">Keepsake type</label><select id="entryType"><option value="note">Love note 💌</option><option value="memory">Memory 📷</option><option value="letter">Letter ✉️</option><option value="calendar">A date to remember 📅</option></select><label class="small" for="entryTitle">Title</label><input id="entryTitle" maxlength="120" placeholder="A little title..." required><label class="small" for="entryBody">Your words</label><textarea id="entryBody" maxlength="5000" placeholder="Write from the heart..." required></textarea><label class="small" for="eventDate">Date (optional; useful for calendar entries)</label><input id="eventDate" type="date"><button id="saveButton" type="submit">Save this keepsake ♥</button></form><div id="saveStatus" class="status" role="status"></div></div>
+<div class="card"><div class="topline"><div><div class="eyebrow">the things we keep</div><h2>Our keepsake shelf</h2></div><span class="pill" id="entryTotal">0 entries</span></div><div class="filters" id="filters"><button type="button" class="active" data-filter="all">Everything</button><button type="button" data-filter="note">Notes</button><button type="button" data-filter="memory">Memories</button><button type="button" data-filter="letter">Letters</button><button type="button" data-filter="calendar">Dates</button></div><div id="entries" aria-live="polite"><div class="empty"><span>♡</span>Gathering your keepsakes...</div></div></div>
 </section>
+<footer class="footer">“And so, our little story goes on.”</footer>
 </main>
-
 <script>
-const db = window.supabase.createClient(
- "https://nvpdshimizidapxnxtir.supabase.co",
- "sb_publishable_xrsHaSJF10tQYDjcU5LMlg_bPSaZg0W"
-);
-
-let currentUser = null;
-let currentMember = null;
-
-const loginBox = document.getElementById("login");
-const dashboard = document.getElementById("dashboard");
-
-document.getElementById("loginForm").addEventListener("submit", async (e)=>{
- e.preventDefault();
-
- const status = document.getElementById("loginStatus");
- status.textContent = "Logging in...";
-
- const {data,error} = await db.auth.signInWithPassword({
-  email: document.getElementById("email").value,
-  password: document.getElementById("password").value
- });
-
- if(error){
-  status.textContent = error.message;
-  return;
- }
-
- await openDashboard(data.user);
-});
-
-
-async function openDashboard(user){
-  currentUser = user;
-
-  const {data:member,error} = await db
-    .from("couple_members")
-    .select("*")
-    .eq("user_id", user.id)
-    .single();
-
-  if(error){
-    document.getElementById("loginStatus").textContent =
-      "Nickname loading error: " + error.message;
-    return;
-  }
-
-  if(!member){
-    document.getElementById("loginStatus").textContent =
-      "No member profile found.";
-    return;
-  }
-
-  currentMember = member;
-
-  document.getElementById("welcome").textContent =
-    "Welcome home, " + member.nickname + " 💜";
-
-  loginBox.classList.add("hidden");
-  dashboard.classList.remove("hidden");
-
-  await loadEntries();
+const SUPABASE_URL = "https://nvpdshimizidapxnxtir.supabase.co";
+const SUPABASE_KEY = "sb_publishable_xrsHaSJF10tQYDjcU5LMlg_bPSaZg0W";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,currentMember=null,allEntries=[],activeFilter="all",channel=null;
+const $=id=>document.getElementById(id);
+const labels={note:"LOVE NOTE 💌",memory:"MEMORY 📷",letter:"LETTER ✉️",calendar:"DATE TO REMEMBER 📅"};
+function showStatus(id,message){$(id).textContent=message}
+function showDashboard(member){currentMember=member;$("welcome").textContent="Welcome home, "+(member.nickname||"Clementine")+" 💜";$("login").classList.add("hidden");$("dashboard").classList.remove("hidden")}
+async function enter(user){
+ currentUser=user;showStatus("loginStatus","Finding your shared space...");
+ const {data:member,error}=await db.from("couple_members").select("*").eq("user_id",user.id).single();
+ if(error||!member){showStatus("loginStatus","We couldn't find the member profile for this account. "+(error?.message||""));await db.auth.signOut();return}
+ showDashboard(member);await loadEntries();subscribe();
 }
-
 async function loadEntries(){
- const container = document.getElementById("entries");
- container.textContent = "Loading...";
-
- const {data,error} = await db
-  .from("shared_entries")
-  .select("*")
-  .eq("couple_id",currentMember.couple_id)
-  .order("created_at",{ascending:false});
-
- if(error){
-  container.textContent = "Couldn't load entries: " + error.message;
-  return;
- }
-
- container.innerHTML = "";
-
- if(!data || data.length === 0){
-  container.textContent = "Nothing here yet. Leave the first little message! 💜";
-  return;
- }
-
- data.forEach(item=>{
-  const box = document.createElement("div");
-  box.className = "entry";
-
-  const title = document.createElement("h3");
-  title.textContent = item.title;
-
-  const body = document.createElement("p");
-  body.textContent = item.body || "";
-
-  const info = document.createElement("small");
-  info.textContent =
-   item.entry_type.toUpperCase() +
-   (item.event_date ? " · " + item.event_date : "");
-
-  box.append(title,body,info);
-  container.appendChild(box);
+ const box=$("entries");box.innerHTML='<div class="empty"><span>♡</span>Loading your keepsakes...</div>';
+ const {data,error}=await db.from("shared_entries").select("*").eq("couple_id",currentMember.couple_id).order("created_at",{ascending:false});
+ if(error){box.textContent="Couldn't load keepsakes: "+error.message;return}
+ allEntries=data||[];renderEntries();
+}
+function renderEntries(){
+ const notes=allEntries.filter(x=>x.entry_type==="note").length,memories=allEntries.filter(x=>x.entry_type==="memory").length;
+ $("totalCount").textContent=allEntries.length;$("noteCount").textContent=notes;$("memoryCount").textContent=memories;$("entryTotal").textContent=allEntries.length+" "+(allEntries.length===1?"entry":"entries");
+ const visible=activeFilter==="all"?allEntries:allEntries.filter(x=>x.entry_type===activeFilter),box=$("entries");box.replaceChildren();
+ if(!visible.length){const empty=document.createElement("div");empty.className="empty";const icon=document.createElement("span");icon.textContent="♡";empty.append(icon,document.createTextNode(allEntries.length?"No keepsakes in this section yet.":"Your shelf is waiting for its first little keepsake."));box.append(empty);return}
+ visible.forEach(item=>{
+  const card=document.createElement("article");card.className="entry";
+  const title=document.createElement("h3");title.textContent=item.title||"Untitled";
+  const body=document.createElement("p");body.textContent=item.body||"";
+  const meta=document.createElement("div");meta.className="entry-meta";
+  const kind=document.createElement("span");kind.textContent=labels[item.entry_type]||"KEEPSAKE";
+  const date=document.createElement("span");let d=item.event_date?new Date(item.event_date+"T00:00:00").toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):new Date(item.created_at).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});date.textContent=d;
+  meta.append(kind,date);card.append(title,body,meta);box.append(card);
  });
 }
-
-document.getElementById("entryForm").addEventListener("submit",async(e)=>{
- e.preventDefault();
-
- const status = document.getElementById("saveStatus");
- status.textContent = "Saving...";
-
- const type = document.getElementById("entryType").value;
- const date = document.getElementById("eventDate").value;
-
- const entry = {
-  couple_id:currentMember.couple_id,
-  created_by:currentUser.id,
-  entry_type:type,
-  title:document.getElementById("entryTitle").value.trim(),
-  body:document.getElementById("entryBody").value.trim(),
-  event_date:date || null
- };
-
- const {error} = await db.from("shared_entries").insert(entry);
-
- if(error){
-  status.textContent = "Couldn't save: " + error.message;
-  return;
- }
-
- document.getElementById("entryForm").reset();
- status.textContent = "Saved to our little home! 💜";
- await loadEntries();
+$("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("active",x===b));renderEntries()});
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const b=$("loginButton");b.disabled=true;b.textContent="Opening...";showStatus("loginStatus","");
+ const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error)showStatus("loginStatus",error.message);else await enter(data.user);
+ b.disabled=false;b.textContent="Open our little home";
 });
-
-document.getElementById("logout").addEventListener("click",async()=>{
- await db.auth.signOut();
- currentUser = null;
- currentMember = null;
- dashboard.classList.add("hidden");
- loginBox.classList.remove("hidden");
- document.getElementById("loginStatus").textContent = "";
+$("entryForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser||!currentMember)return;
+ const b=$("saveButton");b.disabled=true;b.textContent="Saving...";showStatus("saveStatus","");
+ const date=$("eventDate").value||null;
+ const entry={couple_id:currentMember.couple_id,created_by:currentUser.id,entry_type:$("entryType").value,title:$("entryTitle").value.trim(),body:$("entryBody").value.trim(),event_date:date};
+ const {error}=await db.from("shared_entries").insert(entry);
+ if(error)showStatus("saveStatus","Couldn't save: "+error.message);
+ else{$("entryForm").reset();showStatus("saveStatus","Saved safely to your shared shelf 💜");await loadEntries()}
+ b.disabled=false;b.textContent="Save this keepsake ♥";
 });
+function subscribe(){
+ if(channel)db.removeChannel(channel);
+ channel=db.channel("ever-after-"+currentMember.couple_id).on("postgres_changes",{event:"*",schema:"public",table:"shared_entries",filter:"couple_id=eq."+currentMember.couple_id},()=>loadEntries()).subscribe();
+}
+$("logout").addEventListener("click",async()=>{if(channel)await db.removeChannel(channel);channel=null;await db.auth.signOut();currentUser=null;currentMember=null;allEntries=[];$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");$("password").value="";showStatus("loginStatus","Signed out. See you soon 💜")});
+(async()=>{const {data}=await db.auth.getSession();if(data.session)await enter(data.session.user)})();
 </script>
 </body>
 </html>
