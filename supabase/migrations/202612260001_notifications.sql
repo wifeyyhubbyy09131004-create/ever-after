@@ -134,7 +134,7 @@ begin
           and recent.created_at > now() - interval '2 minutes'
      );
 end;
-$;
+$$;
 
 revoke all on function public.notify_partner_login() from public;
 grant execute on function public.notify_partner_login() to authenticated;
