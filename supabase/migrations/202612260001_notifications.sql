@@ -34,6 +34,10 @@ create policy "Members can mark their own notifications read"
   using (recipient_id = auth.uid())
   with check (recipient_id = auth.uid());
 
+-- Clients can only read notifications and update the read_at column.
+revoke all on public.notifications from anon, authenticated;
+grant select on public.notifications to authenticated;
+grant update (read_at) on public.notifications to authenticated;
 -- No client INSERT policy: notifications are created only by trusted database functions.
 
 create or replace function public.create_partner_entry_notification()
@@ -121,9 +125,16 @@ begin
          v_actor_name || ' just logged into your shared little world.'
     from public.couple_members cm
    where cm.couple_id = v_couple_id
-     and cm.user_id <> v_actor;
+     and cm.user_id <> v_actor
+     and not exists (
+       select 1 from public.notifications recent
+        where recent.actor_id = v_actor
+          and recent.recipient_id = cm.user_id
+          and recent.kind = 'login'
+          and recent.created_at > now() - interval '2 minutes'
+     );
 end;
-$$;
+$;
 
 revoke all on function public.notify_partner_login() from public;
 grant execute on function public.notify_partner_login() to authenticated;
