@@ -29,7 +29,7 @@ if duplicates:
     raise SystemExit(f"Duplicate HTML IDs: {duplicates}")
 
 id_set = set(parser.ids)
-references = set(re.findall(r'\$\(\s*["\']([^"\']+)["\']\\s*\\)', html))
+references = set(re.findall(r'\$\(\s*["\']([^"\']+)["\']\s*\)', html))
 missing = sorted(references - id_set)
 if missing:
     raise SystemExit(f"JavaScript references missing HTML IDs: {missing}")
@@ -46,7 +46,7 @@ subprocess.run(["node", "--check", str(sw)], check=True)
 json.loads(manifest.read_text(encoding="utf-8"))
 
 sql = migration.read_text(encoding="utf-8")
-if "end;\n$;\n\nrevoke all on function public.notify_partner_login()" not in sql:
+if "end;\n$$;\n\nrevoke all on function public.notify_partner_login()" not in sql:
     raise SystemExit("Notification RPC closing delimiter is missing or malformed")
 if "end;\n$;\n\nrevoke all on function public.notify_partner_login()" in sql:
     raise SystemExit("Found malformed notification RPC closing delimiter")
