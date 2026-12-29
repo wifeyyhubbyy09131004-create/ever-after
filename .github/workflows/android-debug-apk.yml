@@ -1,23 +1,10 @@
-name: Build Ever After Android APK
+name: Build Ever After Android Preview APK
 
 on:
   workflow_dispatch:
-  pull_request:
-    branches:
-      - v4-qol-pwa
-    paths:
-      - 'index.html'
-      - 'icons/**'
-      - 'android-res/**'
-      - 'manifest.webmanifest'
-      - 'service-worker.js'
-      - 'package.json'
-      - 'capacitor.config.json'
-      - 'scripts/**'
-      - '.github/workflows/android-debug-apk.yml'
   push:
     branches:
-      - feat/android-capacitor
+      - feat/android-preview-qol
     paths:
       - 'index.html'
       - 'icons/**'
@@ -33,12 +20,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: ever-after-android-apk
+  group: ever-after-android-preview-apk
   cancel-in-progress: false
 
 jobs:
   build:
-    name: Build installable debug APK
+    name: Build separate Ever After preview APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -72,11 +59,17 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Apply Ever After floral launcher icon
-        run: cp -R android-res/. android/app/src/main/res/
-
       - name: Sync Capacitor
         run: npx cap sync android
+
+      - name: Apply Ever After floral launcher resources
+        run: |
+          cp -R android-res/. android/app/src/main/res/
+          test -f android/app/src/main/res/drawable/ic_launcher_foreground.xml
+          test -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+
+      - name: Verify preview application ID
+        run: grep -q 'com.everafter.ourlittleworld.preview' capacitor.config.json
 
       - name: Build debug APK
         run: |
@@ -84,10 +77,10 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Upload preview APK
         uses: actions/upload-artifact@v4
         with:
-          name: ever-after-android-debug
+          name: ever-after-preview-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
