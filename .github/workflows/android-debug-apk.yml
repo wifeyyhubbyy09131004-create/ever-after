@@ -80,6 +80,10 @@ jobs:
           cp -R android-res/. android/app/src/main/res/
           test -f android/app/src/main/res/drawable/ic_launcher_foreground.xml
           test -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          sed -i 's|android:icon="@mipmap/ic_launcher"|android:icon="@drawable/ic_launcher_foreground"|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|android:roundIcon="@mipmap/ic_launcher_round"|android:roundIcon="@drawable/ic_launcher_foreground"|' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:icon="@drawable/ic_launcher_foreground"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:roundIcon="@drawable/ic_launcher_foreground"' android/app/src/main/AndroidManifest.xml
 
       - name: Verify preview application ID
         run: grep -q 'com.everafter.ourlittleworld.preview' capacitor.config.json
