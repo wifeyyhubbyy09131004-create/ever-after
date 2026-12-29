@@ -1,0 +1,9 @@
+{
+  "appId": "com.everafter.ourlittleworld.preview",
+  "appName": "Ever After Preview",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
