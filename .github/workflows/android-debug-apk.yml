@@ -8,6 +8,7 @@ on:
     paths:
       - 'index.html'
       - 'icons/**'
+      - 'android-res/**'
       - 'manifest.webmanifest'
       - 'service-worker.js'
       - 'package.json'
@@ -20,6 +21,7 @@ on:
     paths:
       - 'index.html'
       - 'icons/**'
+      - 'android-res/**'
       - 'manifest.webmanifest'
       - 'service-worker.js'
       - 'package.json'
