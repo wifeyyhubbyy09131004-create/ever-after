@@ -32,7 +32,7 @@ permissions:
 
 concurrency:
   group: ever-after-android-apk
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
