@@ -2,6 +2,18 @@ name: Build Ever After Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - v4-qol-pwa
+    paths:
+      - 'index.html'
+      - 'icons/**'
+      - 'manifest.webmanifest'
+      - 'service-worker.js'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - '.github/workflows/android-debug-apk.yml'
   push:
     branches:
       - feat/android-capacitor
